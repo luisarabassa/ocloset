@@ -63,7 +63,7 @@ export default function TabLayout() {
             }} />
             <Tabs.Screen name="perfil" options={{
                 tabBarIcon: ({ color }) => (
-                    <MaterialIcons name="person" size={33} color={color} className="pb-[29px]"/>
+                    <MaterialIcons name="person" size={33} color={color} style={{ paddingBottom: 29 }}/>
                 )
             }} />
         </Tabs>
