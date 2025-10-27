@@ -1,13 +1,16 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons"
 import { Image, View, Text } from "react-native"
 import { colors } from "../styles/colors"
+import { Link } from "expo-router"
 
 export default function Card() {
     return (
         <View className="flex-row gap-4 justify-center">
-            
+
             <View>
-                <Image source={require("@/src/assets/vestido.png")} />
+                <Link href={"/detalhesProduto"}>
+                    <Image source={require("@/src/assets/vestido.png")} />
+                </Link>
                 <Text className="font-medium text-black mb-2 text-base">
                     vestido longo vermelho
                 </Text>
@@ -27,7 +30,7 @@ export default function Card() {
                         name="heart-outline"
                         size={20}
                         color={colors.magenta}
-                        style={{paddingRight: 3}}
+                        style={{ paddingRight: 3 }}
                     />
                 </View>
             </View>
@@ -53,7 +56,7 @@ export default function Card() {
                         name="heart-outline"
                         size={19}
                         color={colors.magenta}
-                        style={{paddingRight: 3}}
+                        style={{ paddingRight: 3 }}
                     />
                 </View>
             </View>
