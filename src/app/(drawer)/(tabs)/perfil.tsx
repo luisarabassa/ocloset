@@ -1,3 +1,6 @@
+import { colors } from "@/src/styles/colors"
+import { AntDesign } from "@expo/vector-icons"
+import { navigate } from "expo-router/build/global-state/routing"
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native"
 
 export default function Perfil() {
@@ -11,7 +14,7 @@ export default function Perfil() {
   return (
     <ScrollView className="flex-1 bg-white">
       <View className="px-6 py-4">
-        <Text className="text-2xl font-bold text-magenta mb-4">
+        <Text className="text-3xl font-bold text-magenta mb-4">
           oie, {usuario.username}
         </Text>
 
@@ -27,31 +30,42 @@ export default function Perfil() {
         </View>
 
         <View className="mb-8">
-          <TouchableOpacity className="flex-row items-center justify-between mb-3">
-            <Text className="text-magenta font-subtitle text-base">
-              minhas informações →
+          <TouchableOpacity className="flex-row items-center mb-3 gap-1">
+            <Text className="text-magenta font-subtitle text-lg">
+              minhas informações
             </Text>
+            <AntDesign name="arrow-right" size={13} color={colors.magenta} className="pt-[2.5px]" />
           </TouchableOpacity>
 
-          <TouchableOpacity className="flex-row items-center justify-between mb-3">
-            <Text className="text-magenta font-subtitle text-base">
-              minhas reservas →
+          <TouchableOpacity className="flex-row items-center gap-1 mb-3">
+            <Text className="text-magenta font-subtitle text-lg">
+              minhas reservas
             </Text>
+            <AntDesign name="arrow-right" size={13} color={colors.magenta} className="pt-[2.5px]" />
           </TouchableOpacity>
 
-          <TouchableOpacity className="flex-row items-center justify-between">
-            <Text className="text-magenta font-subtitle text-base">
-              meus anúncios →
+          <TouchableOpacity className="flex-row items-center gap-1">
+            <Text className="text-magenta font-subtitle text-lg">
+              meus anúncios
             </Text>
+            <AntDesign name="arrow-right" size={13} color={colors.magenta} className="pt-[2.5px]" />
           </TouchableOpacity>
         </View>
-        <View className="mt-64">
-          <View className="border-t border-pink-300 mb-4 w-60" />
-          <View>
-            <Text className="text-magenta font-subtitle mb-2">explorar</Text>
-            <Text className="text-magenta font-subtitle mb-2">favoritos</Text>
-            <Text className="text-magenta font-subtitle mb-2">conversas</Text>
-            <Text className="text-magenta font-subtitle">configurações</Text>
+        <View className="pt-48">
+          <View className="border-t border-magenta mb-4 w-52" />
+          <View className="flex gap-4">
+            <TouchableOpacity onPress={() => navigate("/explorar")}>
+            <Text className="text-magenta font-subtitle text-lg">explorar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigate("/favoritos")}>
+            <Text className="text-magenta font-subtitle text-lg">favoritos</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigate("/conversas")}>
+            <Text className="text-magenta font-subtitle text-lg">conversas</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigate("/config")}>
+            <Text className="text-magenta font-subtitle text-lg">configurações</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
