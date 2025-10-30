@@ -1,8 +1,11 @@
-import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native"
-import { Ionicons } from "@expo/vector-icons"
+import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions } from "react-native"
+import { AntDesign, Entypo, Ionicons } from "@expo/vector-icons"
 import { colors } from "../../../styles/colors"
+import { router } from "expo-router"
 
 export default function Detalhes() {
+  const windowHeight = Dimensions.get('window').height
+
   const produto = {
     nome: "vestido longo vermelho",
     marca: "zara",
@@ -34,8 +37,26 @@ export default function Detalhes() {
 
   return (
     <ScrollView className="flex-1 bg-white">
-      <Image source={require("@/src/assets/vestido.png")} className="w-full h-96" resizeMode="cover" />
-      <View className="px-5 py-4">
+      <View className="">
+        <TouchableOpacity onPress={() => router.push("/")}>
+          <View className='flex-row gap-2 items-center p-4'>
+            <AntDesign name="arrow-left" size={15} color={colors.magenta} />
+            <Text className='text-magenta font-medium'>
+              voltar
+            </Text>
+          </View>
+        </TouchableOpacity>
+        <Image
+          source={require("@/src/assets/vestido.png")}
+          className="w-full"
+          style={{ height: windowHeight * 0.50 }}
+          resizeMode="cover"
+        />
+        <View className="flex-row justify-center gap-3 m-2 ">
+        <Entypo name="controller-record" size={13} color={colors.magenta} />
+        </View>
+      </View>
+      <View className="px-5 py-1">
         <View className="mb-3">
           <View>
             <View className="flex-row justify-between">
@@ -49,7 +70,11 @@ export default function Detalhes() {
                 style={{ paddingRight: 3 }}
               />
             </View>
-            <Text className="text-black">{produto.tamanho} · {produto.marca}</Text>
+            <View className="flex-row">
+              <Text className="text-black">{produto.tamanho} </Text>
+              <Entypo name="controller-record" size={6} className="pt-[6px]" color={colors.black} />
+              <Text className="text-black"> {produto.marca}</Text>
+            </View>
             <View className="flex-row gap-1">
               <Text className="text-magenta font-medium">
                 disponível em:
@@ -106,7 +131,7 @@ export default function Detalhes() {
                   source={coment.avatar}
                   className="w-16 h-16 rounded-full mr-3"
                 />
-                <View className="flex">
+                <View className="flex mb-10">
                   <Text className="text-magenta font-subtitle">{coment.nome}</Text>
                   <Text className="text-black">{coment.texto}</Text>
                   <Text className="text-yellow-500">★★★★★</Text>
