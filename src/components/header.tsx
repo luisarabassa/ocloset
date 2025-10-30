@@ -1,9 +1,9 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Image } from "react-native";
+import { Image, TouchableOpacity } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { MenuButton } from '@/src/components/menu-button';
 import { colors } from "../styles/colors";
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 
 export function Header() {
     return (
@@ -12,16 +12,16 @@ export function Header() {
         >
             <MenuButton />
 
-            <Link href='/' asChild>
+            <TouchableOpacity onPress={() => router.push("/")}>
             <Image
                 source={require('@/assets/images/icon.png')}
                 className='w-10 h-10'
             />
-            </Link>
+            </TouchableOpacity>
 
-            <Link href='/explorar' asChild>
+            <TouchableOpacity onPress={() => router.push("/explorar")}>
                 <MaterialIcons name="search" size={31} color={colors.white} />
-            </Link>
+            </TouchableOpacity>
 
         </SafeAreaView >
     );
