@@ -9,7 +9,7 @@ type InputProps = {
 
 function Input({ children }: InputProps) {
     return (
-        <View className="w-80 h-11 rounded-2xl m-2 border-magenta border-[1.3px] flex-row px-4 p-2">
+        <View className="w-[90%] h-11 rounded-2xl m-2 border-magenta border-[1.3px] flex-row px-4 p-2 mb-4">
             <MaterialIcons name="search" size={25} color={colors.magenta} />
             {children}
         </View>
