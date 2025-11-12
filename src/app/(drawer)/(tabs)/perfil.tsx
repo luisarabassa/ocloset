@@ -1,9 +1,11 @@
 import { colors } from "@/src/styles/colors"
+import { useRouter } from "expo-router"
 import { AntDesign } from "@expo/vector-icons"
-import { navigate } from "expo-router/build/global-state/routing"
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native"
 
 export default function Perfil() {
+  const router = useRouter()
+  
   const usuario = {
     nome: "Minerva Zanotta Pouey",
     email: "minerva@gmail.com",
@@ -37,7 +39,7 @@ export default function Perfil() {
             <AntDesign name="arrow-right" size={13} color={colors.magenta} className="pt-[2.5px]" />
           </TouchableOpacity>
 
-          <TouchableOpacity className="flex-row items-center gap-1 mb-3">
+          <TouchableOpacity className="flex-row items-center gap-1 mb-3" onPress={() => router.push("/minhasReservas")}>
             <Text className="text-magenta font-subtitle text-lg">
               minhas reservas
             </Text>
@@ -54,17 +56,20 @@ export default function Perfil() {
         <View className="pt-48">
           <View className="border-t border-magenta mb-4 w-52" />
           <View className="flex gap-4">
-            <TouchableOpacity onPress={() => navigate("/explorar")}>
+            <TouchableOpacity onPress={() => router.push("/explorar")}>
             <Text className="text-magenta font-subtitle text-lg">explorar</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigate("/favoritos")}>
+            <TouchableOpacity onPress={() => router.push("/favoritos")}>
             <Text className="text-magenta font-subtitle text-lg">favoritos</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigate("/conversas")}>
+            <TouchableOpacity onPress={() => router.push("/conversas")}>
             <Text className="text-magenta font-subtitle text-lg">conversas</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigate("/config")}>
+            <TouchableOpacity onPress={() => router.push("/config")}>
             <Text className="text-magenta font-subtitle text-lg">configurações</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push("/conta/login")}>
+            <Text className="text-magenta font-subtitle text-lg absolute bottom-8 right-0">sair</Text>
             </TouchableOpacity>
           </View>
         </View>
