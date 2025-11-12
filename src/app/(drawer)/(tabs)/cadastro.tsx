@@ -1,10 +1,8 @@
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native"
-import { useRouter } from "expo-router"
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { navigate } from "expo-router/build/global-state/routing";
 
 
 export default function Cadastro() {
-  const router = useRouter()
-
   return (
     <ScrollView className="flex-1 bg-pink-50 px-6 pt-10">
       <Text className="text-magenta font-heading text-3xl mb-6">criar conta</Text>
@@ -39,7 +37,7 @@ export default function Cadastro() {
       </Text>
 
       <TouchableOpacity
-        onPress={() => router.push("/")}
+        onPress={() => navigate("/termos")}
         className="bg-magenta rounded-full py-3 mb-6 items-center"
       >
         <Text className="text-white font-bold text-lg">continuar</Text>

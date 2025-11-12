@@ -26,7 +26,7 @@ export default function Inclusao() {
 
         <Text className="text-magenta mb-1">o que é? *</Text>
         <View className="border border-magenta rounded-full mb-4">
-          <Picker>
+          <Picker className='h-3'>
             <Picker.Item label="selecione" value="" />
             <Picker.Item label="Roupa" value="roupa" />
             <Picker.Item label="Acessório" value="acessorio" />

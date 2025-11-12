@@ -2,6 +2,7 @@ import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions } from "rea
 import { AntDesign, Entypo, Ionicons } from "@expo/vector-icons"
 import { colors } from "../../../styles/colors"
 import { router } from "expo-router"
+import { navigate } from "expo-router/build/global-state/routing"
 
 export default function Detalhes() {
   const windowHeight = Dimensions.get('window').height
@@ -38,7 +39,7 @@ export default function Detalhes() {
   return (
     <ScrollView className="flex-1 bg-white">
       <View className="">
-        <TouchableOpacity onPress={() => router.push("/")}>
+        <TouchableOpacity onPress={() => navigate("/termos")}>
           <View className='flex-row gap-2 items-center p-4'>
             <AntDesign name="arrow-left" size={15} color={colors.magenta} />
             <Text className='text-magenta font-medium'>

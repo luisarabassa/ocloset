@@ -115,6 +115,18 @@ export default function TabLayout() {
                     href: null
                 }}
             />
+            <Tabs.Screen
+                name="cadastro"
+                options={{
+                    href: null
+                }}
+            />
+            <Tabs.Screen
+                name="termos"
+                options={{
+                    href: null
+                }}
+            />
         </Tabs>
     )
 }
