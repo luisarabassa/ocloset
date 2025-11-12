@@ -78,7 +78,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="perfil" //VERIFICAÇÃO
+        name="perfil"
         options={{
           title: "conta",
           tabBarIcon: ({ color }) => (
