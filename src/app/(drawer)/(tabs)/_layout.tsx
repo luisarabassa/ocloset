@@ -141,6 +141,21 @@ export default function TabLayout() {
           href: null, 
         }}
       />
+      <Tabs.Screen
+        name="Calendario"
+        options={{
+            title:"calendario",
+          href: null, 
+        }}
+      />
+      <Tabs.Screen
+        name="disponibilidade"
+        options={{
+            title:"disponibilidade do produto",
+          href: null, 
+        }}
+      />
+
     </Tabs>
   )
 }

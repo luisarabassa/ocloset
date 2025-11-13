@@ -113,7 +113,7 @@ export default function Detalhes() {
             </View>
           </View>
 
-          <TouchableOpacity className="bg-magenta px-4 py-2 rounded-full">
+          <TouchableOpacity className="bg-magenta px-4 py-2 rounded-full" onPress={() => router.push("/disponibilidade")}>
             <Text className="text-white font-semibold">ver disponibilidade</Text>
           </TouchableOpacity>
         </View>
