@@ -21,6 +21,7 @@ from rest_framework import status
 from django.utils import timezone
 from datetime import timedelta
 from rest_framework import mixins
+from django.core.exceptions import ObjectDoesNotExist
 
 class UsuarioViewSet(viewsets.ModelViewSet):
     """
@@ -118,8 +119,13 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
         """
         try:
             return self.request.user.usuarios
-        except AttributeError:
-            raise NotFound("Perfil de utilizador não encontrado.")
+        except ObjectDoesNotExist: # <--- CORRIGIDO DE AttributeError PARA ObjectDoesNotExist
+            # Se não existir, cria um perfil vazio automaticamente para evitar erro 500
+            return Usuarios.objects.create(
+                user=self.request.user,
+                nome=self.request.user.username,
+                email=self.request.user.email
+            )
         
 class ReservaViewSet(viewsets.ModelViewSet):
     """
