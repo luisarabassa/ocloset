@@ -15,7 +15,6 @@ from .models import (
 class UsuarioResumoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuarios
-        # Enviamos apenas o necessário para exibir no app
         fields = ['id', 'nome', 'foto', 'cidade', 'bairro']
 
 class UsuarioSerializer(serializers.ModelSerializer):
@@ -60,11 +59,11 @@ class RoupaSerializer(serializers.ModelSerializer):
             'marca', 'cor', 'tamanho', 'descricao', 
             'cuidados', 'ocasiao', 'valor', 'status', 'criado_em', 
             'atualizado_em', 
-            'imagens' 
+            'imagens',
+            'categoria', 'tipo',
         ]
 
 class FavoritoSerializer(serializers.ModelSerializer):
-    # Trazemos a roupa completa para mostrar no Card da tela de favoritos
     roupa = RoupaSerializer(read_only=True)
     
     class Meta:
@@ -153,14 +152,12 @@ class ReservaSerializer(serializers.ModelSerializer):
             
         return data
 
-    # ADICIONE ISSO AQUI:
     def to_representation(self, instance):
         """
         Transforma a resposta para incluir os dados da Roupa (foto, marca) 
         em vez de apenas o ID.
         """
         representation = super().to_representation(instance)
-        # Substitui o ID da roupa pelos dados completos dela
         representation['roupa'] = RoupaSerializer(instance.roupa).data
         return representation
     
