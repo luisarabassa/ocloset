@@ -4,10 +4,10 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from django.utils import timezone
-from django.utils import timezone
+from datetime import timedelta, datetime, time
 
 from .models import (
-    Usuarios, Roupas, RoupasImagens,
+    Avaliacoes, Usuarios, Roupas, RoupasImagens,
     Reservas, Alugueis, Pagamentos, Favoritos
 )
 
@@ -168,7 +168,7 @@ class AluguelSerializer(serializers.ModelSerializer):
     (Este serializer agora é apenas para leitura/display)
     """
     usuario = serializers.StringRelatedField()
-    roupa = serializers.StringRelatedField()
+    roupa = RoupaSerializer(read_only=True)
     reserva = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
@@ -219,7 +219,12 @@ class AluguelCreateSerializer(serializers.Serializer):
         if reserva.criado_em is None:
             raise serializers.ValidationError(self.default_error_messages['sem_data'])
 
-        limite_tempo = reserva.criado_em + timedelta(hours=24)
+        criado_em = reserva.criado_em
+        if timezone.is_naive(criado_em):
+            criado_em = timezone.make_aware(criado_em)
+
+        limite_tempo = criado_em + timedelta(hours=24)
+        
         if timezone.now() > limite_tempo:
             reserva.status = 'expirada'
             reserva.save()
@@ -228,13 +233,20 @@ class AluguelCreateSerializer(serializers.Serializer):
         return data
 
     def create(self, validated_data):
-        """
-        Cria o Pagamento e o Aluguel (operação atómica).
-        """
         reserva = validated_data.get('reserva')
         metodo = validated_data.get('metodo')
         usuario_perfil = self.context['request'].user.usuarios
-        valor_aluguel = reserva.roupa.valor
+        
+        dias_totais = (reserva.data_fim - reserva.data_inicio).days + 1
+        valor_aluguel = reserva.roupa.valor * dias_totais
+
+        dt_inicio = datetime.combine(reserva.data_inicio, time.min)
+        dt_fim = datetime.combine(reserva.data_fim, time.min)
+        
+        if timezone.is_naive(dt_inicio):
+            dt_inicio = timezone.make_aware(dt_inicio)
+        if timezone.is_naive(dt_fim):
+            dt_fim = timezone.make_aware(dt_fim)
 
         try:
             with transaction.atomic():
@@ -242,16 +254,18 @@ class AluguelCreateSerializer(serializers.Serializer):
                     reserva=reserva,
                     valor=valor_aluguel,
                     metodo=metodo,
-                    status='concluido' 
+                    status='pago' 
                 )
 
                 aluguel = Alugueis.objects.create(
                     reserva=reserva,
                     usuario=usuario_perfil,
                     roupa=reserva.roupa,
-                    data_inicio=reserva.data_inicio,
-                    data_fim=reserva.data_fim,
-                    status='confirmado',
+                    
+                    data_inicio=dt_inicio,
+                    data_fim=dt_fim,
+                    
+                    status='ativo',
                     criado_em=timezone.now(),
                     atualizado_em=timezone.now()
                 )
@@ -262,4 +276,14 @@ class AluguelCreateSerializer(serializers.Serializer):
             return aluguel 
 
         except Exception as e:
-            raise serializers.ValidationError(f"{self.default_error_messages['transacao_falhou']} {str(e)}")
+            raise serializers.ValidationError(f"Erro no servidor: {str(e)}")
+        
+
+class AvaliacaoSerializer(serializers.ModelSerializer):
+    usuario_nome = serializers.CharField(source='usuario.nome', read_only=True)
+    usuario_foto = serializers.CharField(source='usuario.foto', read_only=True)
+
+    class Meta:
+        model = Avaliacoes
+        fields = ['id', 'usuario', 'roupa', 'nota', 'comentario', 'criado_em', 'usuario_nome', 'usuario_foto']
+        read_only_fields = ['usuario', 'criado_em']
