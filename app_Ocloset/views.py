@@ -4,13 +4,13 @@ from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 from .permissions import IsRoupaOwnerOrReadOnly, IsRoupaImagemOwnerOrReadOnly
 from .models import (
-    Reservas, Usuarios, Roupas, RoupasImagens, Alugueis, Pagamentos
+    Reservas, Usuarios, Roupas, RoupasImagens, Alugueis, Favoritos
 )
 from .serializers import (
     AluguelCreateSerializer, UsuarioSerializer, RoupaSerializer, 
     RoupaImagemSerializer, CadastroSerializer,
     ReservaSerializer,
-    AluguelSerializer
+    AluguelSerializer, FavoritoSerializer
 )
 from django.contrib.auth.models import User
 from rest_framework.exceptions import NotFound
@@ -22,6 +22,50 @@ from django.utils import timezone
 from datetime import timedelta
 from rest_framework import mixins
 from django.core.exceptions import ObjectDoesNotExist
+from rest_framework.decorators import action
+
+class FavoritoViewSet(viewsets.ModelViewSet):
+    serializer_class = FavoritoSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        # Retorna apenas os favoritos do usuário logado
+        try:
+            return Favoritos.objects.filter(usuario=self.request.user.usuarios)
+        except:
+            return Favoritos.objects.none()
+
+    @action(detail=False, methods=['post'])
+    def toggle(self, request):
+        """
+        Endpoint personalizado para dar Like/Dislike.
+        Recebe o ID da roupa. Se já curtiu, apaga. Se não, cria.
+        """
+        roupa_id = request.data.get('roupa_id')
+        
+        if not roupa_id:
+            return Response({"erro": "ID da roupa obrigatório"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            usuario_perfil = request.user.usuarios
+            roupa = Roupas.objects.get(id=roupa_id)
+
+            favorito, created = Favoritos.objects.get_or_create(
+                usuario=usuario_perfil, 
+                roupa=roupa
+            )
+
+            if not created:
+                # Se já existia, deleta (descurtir)
+                favorito.delete()
+                return Response({"status": "descurtido"}, status=status.HTTP_200_OK)
+            
+            return Response({"status": "curtido", "id": favorito.id}, status=status.HTTP_201_CREATED)
+
+        except Roupas.DoesNotExist:
+            return Response({"erro": "Roupa não encontrada"}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({"erro": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class UsuarioViewSet(viewsets.ModelViewSet):
     """
@@ -39,25 +83,40 @@ class UsuarioViewSet(viewsets.ModelViewSet):
     serializer_class = UsuarioSerializer
 
 class RoupaViewSet(viewsets.ModelViewSet):
-    """
-    ViewSet para o CRUD de Roupas.
-    Funciona exatamente como o de Usuários, mas para o modelo Roupas.
-    """
     queryset = Roupas.objects.all()
     serializer_class = RoupaSerializer
-    
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsRoupaOwnerOrReadOnly]
+    
     def perform_create(self, serializer):
-        """
-        Sobrescreve o método de criação.
-        Associa automaticamente o 'Usuarios' perfil do utilizador logado.
-        """
         try:
             usuario_perfil = Usuarios.objects.get(user=self.request.user)
+            serializer.save(usuario=usuario_perfil)
         except Usuarios.DoesNotExist:
             raise ValidationError("Perfil de usuário não encontrado.")
+
+    # --- ESTE É O FILTRO QUE PRECISA ESTAR AQUI ---
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def meus_anuncios(self, request):
+        """
+        Retorna apenas as roupas onde o usuario é o dono.
+        """
+        try:
+            # Pega o perfil do usuário logado
+            usuario_perfil = request.user.usuarios
             
-        serializer.save(usuario=usuario_perfil)
+            # Filtra na tabela Roupas
+            meus_anuncios = Roupas.objects.filter(usuario=usuario_perfil).order_by('-criado_em')
+            
+            # Serializa e retorna
+            page = self.paginate_queryset(meus_anuncios)
+            if page is not None:
+                serializer = self.get_serializer(page, many=True)
+                return self.get_paginated_response(serializer.data)
+
+            serializer = self.get_serializer(meus_anuncios, many=True)
+            return Response(serializer.data)
+        except Exception as e:
+            return Response({"erro": str(e)}, status=status.HTTP_400_BAD_REQUEST)
     
 class RoupaImagemViewSet(viewsets.ModelViewSet):
     """

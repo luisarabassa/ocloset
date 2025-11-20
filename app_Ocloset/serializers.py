@@ -8,8 +8,15 @@ from django.utils import timezone
 
 from .models import (
     Usuarios, Roupas, RoupasImagens,
-    Reservas, Alugueis, Pagamentos
+    Reservas, Alugueis, Pagamentos, Favoritos
 )
+
+
+class UsuarioResumoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Usuarios
+        # Enviamos apenas o necessário para exibir no app
+        fields = ['id', 'nome', 'foto', 'cidade', 'bairro']
 
 class UsuarioSerializer(serializers.ModelSerializer):
     """
@@ -37,7 +44,7 @@ class RoupaSerializer(serializers.ModelSerializer):
     Serializer para o modelo Roupas.
     AGORA VAI INCLUIR AS IMAGENS
     """
-    usuario = serializers.StringRelatedField(read_only=True)
+    usuario = UsuarioResumoSerializer(read_only=True)
     
     imagens = RoupaImagemSerializer(
         many=True,      
@@ -55,6 +62,14 @@ class RoupaSerializer(serializers.ModelSerializer):
             'atualizado_em', 
             'imagens' 
         ]
+
+class FavoritoSerializer(serializers.ModelSerializer):
+    # Trazemos a roupa completa para mostrar no Card da tela de favoritos
+    roupa = RoupaSerializer(read_only=True)
+    
+    class Meta:
+        model = Favoritos
+        fields = ['id', 'usuario', 'roupa', 'criado_em']
         
 class CadastroSerializer(serializers.ModelSerializer):
     """
@@ -118,41 +133,36 @@ class CadastroSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"error": str(e)})
         
 class ReservaSerializer(serializers.ModelSerializer):
-    """
-    Serializer para o modelo Reservas.
-    """
-    
     usuario = serializers.StringRelatedField(read_only=True)
-    
     status = serializers.CharField(read_only=True)
     criado_em = serializers.DateTimeField(read_only=True)
     
-    
     class Meta:
         model = Reservas
-        fields = [
-            'id', 'usuario', 'roupa', 'data_inicio', 'data_fim', 
-            'status', 'criado_em'
-        ]
+        fields = ['id', 'usuario', 'roupa', 'data_inicio', 'data_fim', 'status', 'criado_em']
 
     def validate(self, data):
-        """
-        Validação personalizada para as datas.
-        """
         data_inicio = data.get('data_inicio')
         data_fim = data.get('data_fim')
         
         if data_inicio <= timezone.now().date():
-            raise serializers.ValidationError(
-                "A data de início da reserva deve ser no futuro."
-            )
+            raise serializers.ValidationError("A data de início da reserva deve ser no futuro.")
             
         if data_fim <= data_inicio:
-            raise serializers.ValidationError(
-                "A data de fim deve ser posterior à data de início."
-            )
+            raise serializers.ValidationError("A data de fim deve ser posterior à data de início.")
             
         return data
+
+    # ADICIONE ISSO AQUI:
+    def to_representation(self, instance):
+        """
+        Transforma a resposta para incluir os dados da Roupa (foto, marca) 
+        em vez de apenas o ID.
+        """
+        representation = super().to_representation(instance)
+        # Substitui o ID da roupa pelos dados completos dela
+        representation['roupa'] = RoupaSerializer(instance.roupa).data
+        return representation
     
 
 class AluguelSerializer(serializers.ModelSerializer):

@@ -13,6 +13,7 @@ router.register(r'roupas', views.RoupaViewSet, basename='roupa')
 router.register(r'roupas-imagens', views.RoupaImagemViewSet, basename='roupaimagem')
 router.register(r'reservas', views.ReservaViewSet, basename='reserva')
 router.register(r'alugueis', views.AluguelViewSet, basename='aluguel')
+router.register(r'favoritos', views.FavoritoViewSet, basename='favorito')
 
 urlpatterns = [
     path('', include(router.urls)),
