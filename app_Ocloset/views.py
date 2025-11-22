@@ -369,6 +369,8 @@ class MercadoPagoWebhookView(APIView):
 
     def post(self, request, *args, **kwargs):
         data = request.data
+
+        print(f"WEBHOOK MP RECEBIDO: {data}")
         
         # 1. Validação básica (depende do tipo de notificação configurada)
         # O MP envia o tópico e o ID. Vamos focar no ID do pagamento.
