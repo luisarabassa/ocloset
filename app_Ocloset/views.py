@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 from .permissions import IsRoupaOwnerOrReadOnly, IsRoupaImagemOwnerOrReadOnly
 from .models import (
-    Reservas, Usuarios, Roupas, RoupasImagens, Alugueis, Favoritos
+    Reservas, Usuarios, Roupas, RoupasImagens, Alugueis, Favoritos, Pagamentos
 )
 from .serializers import (
     AluguelCreateSerializer, UsuarioSerializer, RoupaSerializer, 
@@ -357,3 +357,93 @@ class AvaliacaoViewSet(viewsets.ModelViewSet):
             serializer.save(usuario=usuario_perfil)
         except Usuarios.DoesNotExist:
              raise ValidationError("Perfil de usuário não encontrado.")
+
+class MercadoPagoWebhookView(APIView):
+    """
+    Recebe as notificações (webhooks) do Mercado Pago sobre mudanças
+    no status de um pagamento (ex: Pix).
+    """
+    permission_classes = [AllowAny] # Deve ser acessível publicamente pelo Mercado Pago
+    
+    # @method_decorator(csrf_exempt) # Se você tiver problemas com CSRF, use isso (em APIs é menos comum)
+
+    def post(self, request, *args, **kwargs):
+        data = request.data
+        
+        # 1. Validação básica (depende do tipo de notificação configurada)
+        # O MP envia o tópico e o ID. Vamos focar no ID do pagamento.
+        
+        # Se estiver recebendo a notificação de pagamento (topic='payment')
+        if data.get('type') == 'payment': 
+            resource_id = data.get('data', {}).get('id')
+        else:
+            # Ignorar outros tipos de notificação (merchant_order, etc.)
+            return Response({"status": "ignorado", "motivo": "Tipo de notificação irrelevante."}, status=status.HTTP_200_OK)
+
+        if not resource_id:
+            return Response({"status": "erro", "motivo": "ID do recurso ausente."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 2. Processar a notificação
+        try:
+            # Para processar o status, precisamos chamar a API do MP para obter os detalhes
+            # do pagamento com base no resource_id.
+            from .mercadopago_utils import sdk as mp_sdk
+            
+            if mp_sdk is None:
+                print("ERRO: SDK do Mercado Pago não inicializado.")
+                return Response({"status": "erro", "motivo": "Serviço indisponível."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            payment_info = mp_sdk.payment().get(resource_id)
+            payment_data = payment_info.get("response")
+
+            if not payment_data:
+                print(f"Aviso: Pagamento ID {resource_id} não encontrado no MP.")
+                return Response({"status": "erro", "motivo": "Pagamento MP não encontrado."}, status=status.HTTP_404_NOT_FOUND)
+
+            # 3. Atualizar o sistema interno
+            novo_status_mp = payment_data.get('status')
+            
+            # Usamos a referencia_mp para encontrar o pagamento em nosso DB
+            try:
+                pagamento_local = Pagamentos.objects.get(referencia_mp=resource_id)
+                reserva = pagamento_local.reserva
+                
+                # Assegura que todas as alterações aconteçam juntas ou nenhuma aconteça
+                with transaction.atomic():
+                    # a. Atualizar Pagamento
+                    pagamento_local.status = novo_status_mp
+                    pagamento_local.atualizado_em = timezone.now()
+                    pagamento_local.save()
+                    
+                    # b. Atualizar Reserva
+                    reserva.status = novo_status_mp 
+                    reserva.atualizado_em = timezone.now()
+                    reserva.save()
+
+                    # c. Atualizar Aluguel (Se pago, muda de 'aguardando_pagamento' para 'ativo')
+                    try:
+                        aluguel = Alugueis.objects.get(reserva=reserva)
+                        
+                        if novo_status_mp == 'approved' and aluguel.status == 'aguardando_pagamento':
+                            aluguel.status = 'ativo' # Aluguel confirmado!
+                            aluguel.atualizado_em = timezone.now()
+                            aluguel.save()
+                        elif novo_status_mp == 'cancelled':
+                            aluguel.status = 'cancelado' 
+                            aluguel.atualizado_em = timezone.now()
+                            aluguel.save()
+
+                    except Alugueis.DoesNotExist:
+                        # Isto não deveria acontecer se o fluxo de criação do AluguelCreateSerializer funcionar
+                        print(f"ERRO: Aluguel para Reserva {reserva.id} não encontrado.")
+                        pass # Continua, pois o Pagamento e Reserva foram atualizados
+
+                return Response({"status": "sucesso", "mensagem": f"Pagamento atualizado para {novo_status_mp}"}, status=status.HTTP_200_OK)
+
+            except Pagamentos.DoesNotExist:
+                print(f"Aviso: Pagamento local com referencia_mp={resource_id} não encontrado. Pode ser um pagamento de outro sistema.")
+                return Response({"status": "aviso", "motivo": "Pagamento local não encontrado."}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Erro ao processar webhook do MP: {e}")
+            return Response({"status": "erro", "motivo": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
