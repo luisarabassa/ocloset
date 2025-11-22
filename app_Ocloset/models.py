@@ -51,10 +51,15 @@ class Favoritos(models.Model):
 
 
 class Pagamentos(models.Model):
-    reserva = models.ForeignKey('Reservas', models.DO_NOTHING)
-    valor = models.DecimalField(max_digits=10, decimal_places=2)
-    metodo = models.CharField(max_length=50)
-    status = models.CharField(max_length=20, blank=True, null=True)
+    reserva = models.ForeignKey('Reservas', models.DO_NOTHING, blank=True, null=True)
+    valor = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    metodo = models.CharField(max_length=50, blank=True, null=True)
+    status = models.CharField(max_length=50, blank=True, null=True)
+    criado_em = models.DateTimeField(blank=True, null=True)
+    atualizado_em = models.DateTimeField(blank=True, null=True)
+    
+    # NOVO CAMPO: Para armazenar o ID da transação do Mercado Pago (ex: "123456789")
+    referencia_mp = models.CharField(max_length=100, blank=True, null=True) 
 
     class Meta:
         managed = False

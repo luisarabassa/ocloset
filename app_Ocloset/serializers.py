@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from django.utils import timezone
+from .mercadopago_utils import sdk as mp_sdk
 from datetime import timedelta, datetime, time
 
 from .models import (
@@ -170,12 +171,15 @@ class AluguelSerializer(serializers.ModelSerializer):
     usuario = serializers.StringRelatedField()
     roupa = RoupaSerializer(read_only=True)
     reserva = serializers.PrimaryKeyRelatedField(read_only=True)
+    qr_code_string = serializers.CharField(required=False, read_only=True)
+    qr_code_base64 = serializers.CharField(required=False, read_only=True)
 
     class Meta:
         model = Alugueis
         fields = [
             'id', 'reserva', 'usuario', 'roupa', 'data_inicio', 
             'data_fim', 'status', 'criado_em'
+            'qr_code_string', 'qr_code_base64'
         ]
         read_only_fields = fields 
 
@@ -197,7 +201,61 @@ class AluguelCreateSerializer(serializers.Serializer):
         'expirada': 'Esta reserva expirou (limite de 24h).',
         'sem_data': 'Falha interna: reserva sem data de criação.',
         'transacao_falhou': 'Falha ao processar o pagamento e aluguel.'
+        'pagamento_pix_falhou': 'Falha ao criar o pagamento Pix: {detail}',
     }
+
+    def _criar_pagamento_pix(self, reserva, valor_aluguel, usuario_perfil, idempotency_key):
+        """
+        Cria uma transação de pagamento Pix no Mercado Pago.
+        Retorna a resposta de pagamento (incluindo QR Code, etc.) se bem-sucedido.
+        """
+        if mp_sdk is None:
+            raise Exception("SDK do Mercado Pago não inicializado. Verifique as credenciais.")
+
+        # Criação das Request Options específicas para este pagamento (Idempotência)
+        # Usamos 'mercadopago.config' para configurar as opções
+        pix_request_options = mp_sdk.config.RequestOptions() 
+        pix_request_options.custom_headers = {
+            'x-idempotency-key': idempotency_key 
+        }
+        
+        # 1. Dados do Pagador
+        payer_email = usuario_perfil.email
+
+        # 2. Dados do Pagamento
+        payment_data = {
+            "transaction_amount": float(valor_aluguel), 
+            "payment_method_id": "pix",
+            "description": f"Aluguel da roupa ID {reserva.roupa.id}",
+            "installments": 1, 
+            "payer": {
+                "email": payer_email,
+                "first_name": usuario_perfil.nome.split()[0], # Nome
+                "last_name": " ".join(usuario_perfil.nome.split()[1:]), # Sobrenome
+            },
+            # URL de Webhook: Crucial para o MP nos avisar quando o Pix for pago
+            "notification_url": "SUA_URL_BASE/api/webhooks/mercadopago/", 
+            "external_reference": f"RESERVA-{reserva.id}-{idempotency_key[:4]}", 
+        }
+
+        # 3. Chamar a API do Mercado Pago
+        try:
+            payment_response = mp_sdk.payment().create(payment_data, pix_request_options)
+            payment = payment_response.get("response")
+
+            if payment and payment.get("status") in ["pending", "in_process"]:
+                # Sucesso: Pagamento Pix criado, esperando pagamento do cliente
+                return payment
+            else:
+                 # Erro retornado pelo Mercado Pago (ex: dados inválidos)
+                erro_detail = payment_response.get("message", "Status de resposta inválido.")
+                raise Exception(f"Erro MP: {erro_detail}")
+
+        except Exception as e:
+            # Erro de comunicação, credenciais ou outra falha
+            raise serializers.ValidationError(
+                self.default_error_messages['pagamento_pix_falhou'].format(detail=str(e))
+            )
 
     def validate(self, data):
         """
@@ -237,6 +295,8 @@ class AluguelCreateSerializer(serializers.Serializer):
         metodo = validated_data.get('metodo')
         usuario_perfil = self.context['request'].user.usuarios
         
+        # ... cálculo do valor e formatação das datas (código existente) ...
+
         dias_totais = (reserva.data_fim - reserva.data_inicio).days + 1
         valor_aluguel = reserva.roupa.valor * dias_totais
 
@@ -248,15 +308,44 @@ class AluguelCreateSerializer(serializers.Serializer):
         if timezone.is_naive(dt_fim):
             dt_fim = timezone.make_aware(dt_fim)
 
+        # 1. Garantir que o método é Pix
+        if metodo.lower() != 'pix':
+            # Se você integrar mais métodos, mude esta validação
+            raise serializers.ValidationError("Apenas o método 'Pix' está suportado no momento.")
+
+        # 2. Gerar uma chave de idempotência única para a transação
+        idempotency_key = str(uuid.uuid4())
+        
         try:
             with transaction.atomic():
+                
+                # 3. CHAMADA AO MERCADO PAGO PARA GERAR O PIX
+                pagamento_mp = self._criar_pagamento_pix(
+                    reserva=reserva,
+                    valor_aluguel=valor_aluguel,
+                    usuario_perfil=usuario_perfil,
+                    idempotency_key=idempotency_key
+                )
+                
+                # Coleta dos dados do Pix
+                # Obtém o status do pagamento (deve ser 'pending' ou 'in_process')
+                status_mp = pagamento_mp.get('status', 'pendente') 
+                id_pagamento_mp = pagamento_mp['id']
+                
+                # Dados para o cliente pagar
+                qr_code_base64 = pagamento_mp['point_of_interaction']['transaction_data']['qr_code_base64']
+                qr_code_string = pagamento_mp['point_of_interaction']['transaction_data']['qr_code']
+                
+                # 4. Criação do registro de Pagamento no seu DB
                 Pagamentos.objects.create(
                     reserva=reserva,
                     valor=valor_aluguel,
                     metodo=metodo,
-                    status='pago' 
+                    status=status_mp, 
+                    referencia_mp=id_pagamento_mp # NOVO CAMPO SALVO
                 )
 
+                # 5. Criação do Aluguel com status de espera
                 aluguel = Alugueis.objects.create(
                     reserva=reserva,
                     usuario=usuario_perfil,
@@ -265,18 +354,30 @@ class AluguelCreateSerializer(serializers.Serializer):
                     data_inicio=dt_inicio,
                     data_fim=dt_fim,
                     
-                    status='ativo',
+                    status='aguardando_pagamento', # NOVO STATUS: O Aluguel espera a confirmação do Pix
                     criado_em=timezone.now(),
                     atualizado_em=timezone.now()
                 )
 
-                reserva.status = 'confirmada' 
+                # 6. Atualização da Reserva
+                reserva.status = 'aguardando_pagamento' # Reserva também espera
                 reserva.save()
+            
+            # 7. INJEÇÃO DE DADOS DE PIX PARA RETORNO AO CLIENTE
+            # Estes campos não existem no modelo Alugueis, mas são adicionados ao objeto
+            # retornado para que o AluguelSerializer (de display) possa incluí-los.
+            aluguel.qr_code_base64 = qr_code_base64
+            aluguel.qr_code_string = qr_code_string
+            aluguel.id_pagamento_mp = id_pagamento_mp 
             
             return aluguel 
 
+        except serializers.ValidationError as e:
+             # Repassa erros de validação da lógica do Pix ou do Mercado Pago
+             raise e
         except Exception as e:
-            raise serializers.ValidationError(f"Erro no servidor: {str(e)}")
+            # Captura outros erros de DB, etc.
+            raise serializers.ValidationError(f"Erro no servidor durante a transação: {str(e)}")
         
 
 class AvaliacaoSerializer(serializers.ModelSerializer):

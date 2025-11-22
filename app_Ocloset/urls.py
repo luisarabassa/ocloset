@@ -21,4 +21,5 @@ urlpatterns = [
     path('cadastro/', views.CadastroView.as_view(), name='cadastro'),
     path('login/', obtain_auth_token, name='login'),
     path('perfil/', views.UserProfileView.as_view(), name='perfil'),
+    path('webhooks/mercadopago/', views.MercadoPagoWebhookView.as_view(), name='mercadopago-webhook'),
 ]
