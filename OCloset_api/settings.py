@@ -5,8 +5,8 @@ from urllib.parse import urlparse, parse_qsl
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY')
-DEBUG = True
-CORS_ALLOW_ALL_ORIGINS = False
+DEBUG = False
+CORS_ALLOW_ALL_ORIGINS = True
 ALLOWED_HOSTS = ['ocloset.onrender.com', '127.0.0.1']
 
 INSTALLED_APPS = [
