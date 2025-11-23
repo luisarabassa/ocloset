@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from django.utils import timezone
 from datetime import timedelta, datetime, time
+from .models import Mensagem
 
 from .models import (
     Avaliacoes, Usuarios, Roupas, RoupasImagens,
@@ -287,3 +288,12 @@ class AvaliacaoSerializer(serializers.ModelSerializer):
         model = Avaliacoes
         fields = ['id', 'usuario', 'roupa', 'nota', 'comentario', 'criado_em', 'usuario_nome', 'usuario_foto']
         read_only_fields = ['usuario', 'criado_em']
+
+class MensagemSerializer(serializers.ModelSerializer):
+    remetente_nome = serializers.CharField(source='remetente.nome', read_only=True)
+    
+    class Meta:
+        model = Mensagem
+        fields = ['id', 'remetente', 'destinatario', 'texto', 'criado_em', 'remetente_nome']
+        read_only_fields = ['remetente', 'criado_em']
+        

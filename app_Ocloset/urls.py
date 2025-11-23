@@ -15,6 +15,7 @@ router.register(r'reservas', views.ReservaViewSet, basename='reserva')
 router.register(r'alugueis', views.AluguelViewSet, basename='aluguel')
 router.register(r'favoritos', views.FavoritoViewSet, basename='favorito')
 router.register(r'avaliacoes', views.AvaliacaoViewSet, basename='avaliacao')
+router.register(r'mensagens', views.MensagemViewSet, basename='mensagem')   
 
 urlpatterns = [
     path('', include(router.urls)),

@@ -25,6 +25,8 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework.decorators import action
 from .models import Avaliacoes 
 from .serializers import AvaliacaoSerializer
+from .models import Mensagem 
+from .serializers import MensagemSerializer
 
 
 class FavoritoViewSet(viewsets.ModelViewSet):
@@ -357,3 +359,63 @@ class AvaliacaoViewSet(viewsets.ModelViewSet):
             serializer.save(usuario=usuario_perfil)
         except Usuarios.DoesNotExist:
              raise ValidationError("Perfil de usuário não encontrado.")
+        
+
+class MensagemViewSet(viewsets.ModelViewSet):
+    serializer_class = MensagemSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user.usuarios
+        return Mensagem.objects.filter(Q(remetente=user) | Q(destinatario=user))
+
+    def perform_create(self, serializer):
+        try:
+            remetente = self.request.user.usuarios
+            serializer.save(remetente=remetente)
+        except Usuarios.DoesNotExist:
+            raise ValidationError("Perfil não encontrado.")
+
+    @action(detail=False, methods=['get'])
+    def conversa(self, request):
+        meu_perfil = request.user.usuarios
+        outro_usuario_id = request.query_params.get('com_id')
+        
+        if not outro_usuario_id:
+            return Response({"erro": "ID do usuário obrigatório"}, status=400)
+
+        mensagens = Mensagem.objects.filter(
+            Q(remetente=meu_perfil, destinatario_id=outro_usuario_id) |
+            Q(remetente_id=outro_usuario_id, destinatario=meu_perfil)
+        ).order_by('criado_em')
+
+        serializer = self.get_serializer(mensagens, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def lista_contatos(self, request):
+        meu_perfil = request.user.usuarios
+        
+        enviadas = Mensagem.objects.filter(remetente=meu_perfil).values_list('destinatario', flat=True)
+        recebidas = Mensagem.objects.filter(destinatario=meu_perfil).values_list('remetente', flat=True)
+        
+        ids_contatos = set(list(enviadas) + list(recebidas))
+        
+        contatos = []
+        for id_contato in ids_contatos:
+            contato = Usuarios.objects.get(id=id_contato)
+            ultima = Mensagem.objects.filter(
+                Q(remetente=meu_perfil, destinatario=contato) |
+                Q(remetente=contato, destinatario=meu_perfil)
+            ).last()
+            
+            contatos.append({
+                "id": contato.id,
+                "nome": contato.nome,
+                "foto": contato.foto,
+                "ultima_mensagem": ultima.texto if ultima else "",
+                "data": ultima.criado_em if ultima else None,
+                "fui_eu": ultima.remetente == meu_perfil if ultima else False
+            })
+            
+        return Response(contatos)

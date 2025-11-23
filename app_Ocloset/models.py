@@ -129,3 +129,14 @@ class Usuarios(models.Model):
     class Meta:
         managed = False
         db_table = 'usuarios'
+
+class Mensagem(models.Model):
+    remetente = models.ForeignKey('Usuarios', on_delete=models.CASCADE, related_name='enviadas')
+    destinatario = models.ForeignKey('Usuarios', on_delete=models.CASCADE, related_name='recebidas')
+    texto = models.TextField()
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = 'mensagens'
+        ordering = ['criado_em']
