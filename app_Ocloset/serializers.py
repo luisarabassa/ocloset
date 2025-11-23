@@ -218,16 +218,16 @@ class AluguelCreateSerializer(serializers.Serializer):
         payment_data = {
             "transaction_amount": float(valor_aluguel),
             "payment_method_id": "pix",
-            "description": f"Aluguel da roupa ID {reserva.roupa.id}",
             "payer": {
                 "email": usuario_perfil.email,
-                "first_name": usuario_perfil.nome.split()[0],
-                "last_name": " ".join(usuario_perfil.nome.split()[1:]),
+                "first_name": usuario_perfil.nome.split()[0] if usuario_perfil.nome else "",
+                "last_name": " ".join(usuario_perfil.nome.split()[1:]) if usuario_perfil.nome else "",
                 "identification": {
                     "type": "CPF",
-                    "number": usuario_perfil.cpf
+                    "number": usuario_perfil.cpf if usuario_perfil.cpf else "00000000000"
                 }
             },
+            "description": f"Aluguel da roupa ID {reserva.roupa.id}",
             "notification_url": "https://ocloset.onrender.com/api/webhooks/mercadopago/",
             "external_reference": f"RESERVA-{reserva.id}-{idempotency_key[:6]}",
         }
