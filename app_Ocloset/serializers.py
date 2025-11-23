@@ -16,7 +16,7 @@ from .models import (
 class UsuarioResumoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuarios
-        fields = ['id', 'nome', 'foto', 'cidade', 'bairro']
+        fields = ['id', 'nome', 'foto', 'cidade', 'bairro', 'endereco']
 
 class UsuarioSerializer(serializers.ModelSerializer):
     """
@@ -57,6 +57,7 @@ class RoupaSerializer(serializers.ModelSerializer):
         fields = [
             'id', 
             'usuario', 
+            'titulo',
             'marca', 'cor', 'tamanho', 'descricao', 
             'cuidados', 'ocasiao', 'valor', 'status', 'criado_em', 
             'atualizado_em', 
@@ -168,7 +169,7 @@ class AluguelSerializer(serializers.ModelSerializer):
     Serializer para MOSTRAR o modelo Alugueis.
     (Este serializer agora é apenas para leitura/display)
     """
-    usuario = serializers.StringRelatedField()
+    usuario = UsuarioResumoSerializer(read_only=True)
     roupa = RoupaSerializer(read_only=True)
     reserva = serializers.PrimaryKeyRelatedField(read_only=True)
 

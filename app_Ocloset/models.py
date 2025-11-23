@@ -87,6 +87,7 @@ class Roupas(models.Model):
     status = models.CharField(max_length=20, blank=True, null=True)
     categoria = models.CharField(max_length=50, blank=True, null=True)
     tipo = models.CharField(max_length=50, blank=True, null=True)
+    titulo = models.CharField(max_length=150, blank=True, null=True)
     criado_em = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     atualizado_em = models.DateTimeField(auto_now=True, blank=True, null=True)
 
