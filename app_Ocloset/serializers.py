@@ -178,7 +178,7 @@ class AluguelSerializer(serializers.ModelSerializer):
         model = Alugueis
         fields = [
             'id', 'reserva', 'usuario', 'roupa', 'data_inicio', 
-            'data_fim', 'status', 'criado_em'
+            'data_fim', 'status', 'criado_em',
             'qr_code_string', 'qr_code_base64'
         ]
         read_only_fields = fields 
@@ -200,8 +200,8 @@ class AluguelCreateSerializer(serializers.Serializer):
         'status_invalido': 'Esta reserva não está mais pendente.',
         'expirada': 'Esta reserva expirou (limite de 24h).',
         'sem_data': 'Falha interna: reserva sem data de criação.',
-        'transacao_falhou': 'Falha ao processar o pagamento e aluguel.'
-        'pagamento_pix_falhou': 'Falha ao criar o pagamento Pix: {detail}',
+        'transacao_falhou': 'Falha ao processar o pagamento e aluguel.',
+        'pagamento_pix_falhou': 'Falha ao criar o pagamento Pix: {detail}'
     }
 
     def _criar_pagamento_pix(self, reserva, valor_aluguel, usuario_perfil, idempotency_key):
