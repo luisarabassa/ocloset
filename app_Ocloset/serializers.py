@@ -7,6 +7,7 @@ from django.utils import timezone
 from .mercadopago_utils import sdk as mp_sdk
 from datetime import timedelta, datetime, time
 import uuid
+from mercadopago.config.request_options import RequestOptions
 
 from .models import (
     Avaliacoes, Usuarios, Roupas, RoupasImagens,
@@ -206,57 +207,45 @@ class AluguelCreateSerializer(serializers.Serializer):
     }
 
     def _criar_pagamento_pix(self, reserva, valor_aluguel, usuario_perfil, idempotency_key):
-        """
-        Cria uma transação de pagamento Pix no Mercado Pago.
-        Retorna a resposta de pagamento (incluindo QR Code, etc.) se bem-sucedido.
-        """
-        if mp_sdk is None:
-            raise Exception("SDK do Mercado Pago não inicializado. Verifique as credenciais.")
-
-        # Criação das Request Options específicas para este pagamento (Idempotência)
-        # Usamos 'mercadopago.config' para configurar as opções
-        pix_request_options = mp_sdk.config.RequestOptions() 
-        pix_request_options.custom_headers = {
-            'x-idempotency-key': idempotency_key 
-        }
-        
-        # 1. Dados do Pagador
-        payer_email = usuario_perfil.email
-
-        # 2. Dados do Pagamento
         payment_data = {
-            "transaction_amount": float(valor_aluguel), 
+            "transaction_amount": float(valor_aluguel),
             "payment_method_id": "pix",
             "description": f"Aluguel da roupa ID {reserva.roupa.id}",
-            "installments": 1, 
             "payer": {
-                "email": payer_email,
-                "first_name": usuario_perfil.nome.split()[0], # Nome
-                "last_name": " ".join(usuario_perfil.nome.split()[1:]), # Sobrenome
+                "email": usuario_perfil.email,
+                "first_name": usuario_perfil.nome.split()[0],
+                "last_name": " ".join(usuario_perfil.nome.split()[1:]),
+                "identification": {
+                    "type": "CPF",
+                    "number": usuario_perfil.cpf
+                }
             },
-            # URL de Webhook: Crucial para o MP nos avisar quando o Pix for pago
-            "notification_url": "SUA_URL_BASE/api/webhooks/mercadopago/", 
-            "external_reference": f"RESERVA-{reserva.id}-{idempotency_key[:4]}", 
+            "notification_url": "https://ocloset.onrender/api/webhooks/mercadopago/",
+            "external_reference": f"RESERVA-{reserva.id}-{idempotency_key[:6]}",
         }
 
-        # 3. Chamar a API do Mercado Pago
         try:
-            payment_response = mp_sdk.payment().create(payment_data, pix_request_options)
+            # SDK 2.3.0 -> usar idempotency_key diretamente no create()
+            payment_response = mp_sdk.payment().create(
+                payment_data,
+                idempotency_key=idempotency_key
+            )
+
             payment = payment_response.get("response")
 
-            if payment and payment.get("status") in ["pending", "in_process"]:
-                # Sucesso: Pagamento Pix criado, esperando pagamento do cliente
-                return payment
-            else:
-                 # Erro retornado pelo Mercado Pago (ex: dados inválidos)
-                erro_detail = payment_response.get("message", "Status de resposta inválido.")
-                raise Exception(f"Erro MP: {erro_detail}")
+            if not payment:
+                raise Exception("Mercado Pago retornou resposta vazia ou inválida.")
+
+            if payment.get("status") not in ["pending", "in_process"]:
+                raise Exception(payment.get("status_detail", "Erro no pagamento PIX."))
+
+            return payment
 
         except Exception as e:
-            # Erro de comunicação, credenciais ou outra falha
             raise serializers.ValidationError(
                 self.default_error_messages['pagamento_pix_falhou'].format(detail=str(e))
             )
+
 
     def validate(self, data):
         """
