@@ -9,8 +9,8 @@ type InputProps = {
 
 function Input({ children }: InputProps) {
     return (
-        <View className="w-[90%] h-11 rounded-2xl m-2 border-magenta border-[1.3px] flex-row px-4 p-2 mb-4">
-            <MaterialIcons name="search" size={25} color={colors.magenta} />
+        <View className="w-[90%] h-13 rounded-2xl m-2 border-magenta border-[1.3px] flex-row px-4 p-2 mb-4 items-center">
+            <MaterialIcons name="search" size={28} color={colors.magenta} style={{ marginRight: 8 }} />
             {children}
         </View>
     )
@@ -19,9 +19,10 @@ function Input({ children }: InputProps) {
 function InputField({ ...rest }: TextInputProps) {
     return (
         <TextInput
-            className="flex-1 font-regular text-base"
+            className="flex-1 font-medium text-lg h-full" 
             placeholderTextColor={colors.magenta}
             cursorColor={colors.magenta}
+            style={{ color: colors.magenta }} 
             {...rest} />
     )
 }

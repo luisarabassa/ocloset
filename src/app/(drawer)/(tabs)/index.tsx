@@ -1,16 +1,36 @@
 import Card from '@/src/components/card';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { colors } from '@/src/styles/colors';
 import { AntDesign } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useState, useCallback } from 'react';
+import { RoupaService } from '@/src/services/api';
 
 export default function Home() {
+  const [roupas, setRoupas] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const [comoFuncionaVisible, setComoFuncionaVisible] = useState(false);
   const [pecaDanificadaVisible, setPecaDanificadaVisible] = useState(false);
   const [tamanhoQualidadeVisible, setTamanhoQualidadeVisible] = useState(false);
   const [entregaDevolucaoVisible, setEntregaDevolucaoVisible] = useState(false);
   const [pagamentoVisible, setPagamentoVisible] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      async function loadHomeData() {
+        try {
+          const dados = await RoupaService.getListaRoupas();
+          setRoupas(dados);
+        } catch (error) {
+          console.log(error);
+        } finally {
+          setLoading(false);
+        }
+      }
+      loadHomeData();
+    }, [])
+  );
 
   return (
     <ScrollView className='flex-1 bg-white'>
@@ -28,11 +48,18 @@ export default function Home() {
             </View>
           </TouchableOpacity>
         </View>
-        <Card />
+        
+        {loading ? (
+           <ActivityIndicator color={colors.magenta} />
+        ) : (
+           <Card dados={roupas.slice(0, 4)} />
+        )}
       </View>
+
       <View className='items-center'>
         <View className="h-px w-80 bg-magenta my-2" />
       </View>
+      
       <View className="px-7 py-5">
         <View className='flex-row items-center justify-between mb-4'>
           <Text className='text-magenta font-heading text-3xl'>
@@ -47,8 +74,14 @@ export default function Home() {
             </View>
           </TouchableOpacity>
         </View>
-        <Card />
+        
+        {loading ? (
+           <ActivityIndicator color={colors.magenta} />
+        ) : (
+           <Card dados={roupas.slice(4, 8)} />
+        )}
       </View>
+
       <View className='items-center'>
         <View className="h-px w-80 bg-magenta my-2" />
       </View>
@@ -60,7 +93,7 @@ export default function Home() {
           </Text>
         </View>
 
-        <View className='w-[95%] mb-5'>
+         <View className='w-[95%] mb-5'>
           <View className='mb-4'>
             <TouchableOpacity
               className='flex-row gap-2 items-center'
