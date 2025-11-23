@@ -20,7 +20,9 @@ from rest_framework.decorators import action
 from rest_framework import status
 from django.utils import timezone
 from datetime import timedelta
-from rest_framework import mixins
+from rest_framework import mixins, viewsets, permissions, status
+from django.db import transaction
+import uuid
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework.decorators import action
 from .models import Avaliacoes 
@@ -271,7 +273,7 @@ class AluguelViewSet(mixins.ListModelMixin,
                      mixins.CreateModelMixin,
                      viewsets.GenericViewSet):
     permission_classes = [permissions.IsAuthenticated]
-    queryset = Alugueis.objects.none() 
+    queryset = Alugueis.objects.none()
 
     def get_queryset(self):
         try:
@@ -282,7 +284,7 @@ class AluguelViewSet(mixins.ListModelMixin,
     def get_serializer_class(self):
         if self.action == 'create':
             return AluguelCreateSerializer
-        return AluguelSerializer 
+        return AluguelSerializer
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -292,62 +294,88 @@ class AluguelViewSet(mixins.ListModelMixin,
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        aluguel_criado = serializer.save() 
-        display_serializer = AluguelSerializer(aluguel_criado, context=self.get_serializer_context())
-        headers = self.get_success_headers(display_serializer.data)
-        return Response(display_serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
-    @action(detail=False, methods=['get'])
-    def recebidos(self, request):
         try:
+            reserva = serializer.validated_data.get('reserva')
+            metodo = serializer.validated_data.get('metodo').strip().lower()
+
+            if metodo != 'pix':
+                return Response({"erro": "Apenas o método 'pix' é aceito."}, status=400)
+
             usuario_perfil = request.user.usuarios
-            alugueis = Alugueis.objects.filter(roupa__usuario=usuario_perfil).order_by('-criado_em')
-            serializer = AluguelSerializer(alugueis, many=True, context=self.get_serializer_context())
-            return Response(serializer.data)
+
+            dias_totais = (reserva.data_fim - reserva.data_inicio).days + 1
+            valor_aluguel = reserva.roupa.valor * dias_totais
+
+            dt_inicio = datetime.combine(reserva.data_inicio, time.min)
+            dt_fim = datetime.combine(reserva.data_fim, time.min)
+
+            if timezone.is_naive(dt_inicio):
+                dt_inicio = timezone.make_aware(dt_inicio)
+            if timezone.is_naive(dt_fim):
+                dt_fim = timezone.make_aware(dt_fim)
+
+            idempotency_key = str(uuid.uuid4())
+
+            # Criar pagamento PIX
+            pagamento_mp = serializer._criar_pagamento_pix(
+                reserva=reserva,
+                valor_aluguel=valor_aluguel,
+                usuario_perfil=usuario_perfil,
+                idempotency_key=idempotency_key
+            )
+
+            status_mp = pagamento_mp.get("status", "pending")
+            id_pagamento_mp = pagamento_mp["id"]
+
+            poi = pagamento_mp.get("point_of_interaction", {}).get("transaction_data", {})
+            qr_code_base64 = poi.get("qr_code_base64")
+            qr_code_string = poi.get("qr_code")
+
+            if not qr_code_base64 or not qr_code_string:
+                raise ValidationError("Erro: Mercado Pago não retornou dados do QR Code PIX.")
+
+            with transaction.atomic():
+                # Salvar pagamento
+                Pagamentos.objects.create(
+                    reserva=reserva,
+                    valor=valor_aluguel,
+                    metodo=metodo,
+                    status=status_mp,
+                    referencia_mp=id_pagamento_mp,
+                    criado_em=timezone.now(),
+                    atualizado_em=timezone.now()
+                )
+
+                # Criar aluguel
+                aluguel = Alugueis.objects.create(
+                    reserva=reserva,
+                    usuario=usuario_perfil,
+                    roupa=reserva.roupa,
+                    data_inicio=dt_inicio,
+                    data_fim=dt_fim,
+                    status='aguardando_pagamento',
+                    criado_em=timezone.now(),
+                    atualizado_em=timezone.now()
+                )
+
+                # Atualizar reserva
+                reserva.status = 'aguardando_pagamento'
+                reserva.save()
+
+            # Adicionar atributos temporários para resposta
+            aluguel.qr_code_base64 = qr_code_base64
+            aluguel.qr_code_string = qr_code_string
+            aluguel.id_pagamento_mp = id_pagamento_mp
+
+            display_serializer = AluguelSerializer(aluguel, context=self.get_serializer_context())
+            headers = self.get_success_headers(display_serializer.data)
+            return Response(display_serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+        except ValidationError as ve:
+            return Response({"erro": ve.detail}, status=400)
         except Exception as e:
-            return Response({"erro": str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-    @action(detail=True, methods=['post'])
-    def marcar_enviado(self, request, pk=None):
-        aluguel = self.get_object_or_check_dono(pk, request.user.usuarios)
-        if not aluguel: return Response({"erro": "Não autorizado"}, status=403)
-        
-        aluguel.status = 'enviado'
-        aluguel.save()
-        return Response({"status": "enviado"})
-
-    @action(detail=True, methods=['post'])
-    def confirmar_recebimento(self, request, pk=None):
-        aluguel = self.get_object() 
-        aluguel.status = 'recebido'
-        aluguel.save()
-        return Response({"status": "recebido"})
-
-    @action(detail=True, methods=['post'])
-    def devolver(self, request, pk=None):
-        aluguel = self.get_object()
-        aluguel.status = 'devolvido'
-        aluguel.save()
-        return Response({"status": "devolvido"})
-
-    @action(detail=True, methods=['post'])
-    def finalizar(self, request, pk=None):
-        aluguel = self.get_object_or_check_dono(pk, request.user.usuarios)
-        if not aluguel: return Response({"erro": "Não autorizado"}, status=403)
-
-        aluguel.status = 'finalizado'
-        aluguel.save()
-        return Response({"status": "finalizado"})
-
-    def get_object_or_check_dono(self, pk, usuario):
-        try:
-            aluguel = Alugueis.objects.get(pk=pk)
-            if aluguel.roupa.usuario == usuario:
-                return aluguel
-            return None
-        except Alugueis.DoesNotExist:
-            return None
-        
+            return Response({"erro": f"Falha ao criar aluguel/pagamento: {str(e)}"}, status=500)
 class AvaliacaoViewSet(viewsets.ModelViewSet):
     queryset = Avaliacoes.objects.all()
     serializer_class = AvaliacaoSerializer
