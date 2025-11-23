@@ -25,6 +25,8 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework.decorators import action
 from .models import Avaliacoes 
 from .serializers import AvaliacaoSerializer
+from rest_framework.views import APIView
+
 
 
 class FavoritoViewSet(viewsets.ModelViewSet):
