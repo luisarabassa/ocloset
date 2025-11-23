@@ -166,33 +166,23 @@ class ReservaSerializer(serializers.ModelSerializer):
     
 
 class AluguelSerializer(serializers.ModelSerializer):
-    """
-    Serializer para MOSTRAR o modelo Alugueis.
-    (Este serializer agora é apenas para leitura/display)
-    
-    """
+    qr_code_string = serializers.SerializerMethodField()
+    qr_code_base64 = serializers.SerializerMethodField()
 
-    
-    usuario = serializers.StringRelatedField()
-    roupa = RoupaSerializer(read_only=True)
-    reserva = serializers.PrimaryKeyRelatedField(read_only=True)
-   
-    qr_code_base64 = transaction.get("qr_code_base64")
-    qr_code_string = transaction.get("qr_code")
-
-    if not qr_code_base64 or not qr_code_string:
-        raise serializers.ValidationError(
-            "Erro: Mercado Pago não retornou o QR Code PIX."
-        )
-    
     class Meta:
         model = Alugueis
         fields = [
-            'id', 'reserva', 'usuario', 'roupa', 'data_inicio', 
+            'id', 'reserva', 'usuario', 'roupa', 'data_inicio',
             'data_fim', 'status', 'criado_em',
-           'criado_em', 'qr_code_string', 'qr_code_base64'
+            'qr_code_string', 'qr_code_base64'
         ]
-        read_only_fields = fields 
+        read_only_fields = fields
+
+    def get_qr_code_string(self, obj):
+        return getattr(obj, "qr_code_string", None)
+
+    def get_qr_code_base64(self, obj):
+        return getattr(obj, "qr_code_base64", None)
 
 
 class AluguelCreateSerializer(serializers.Serializer):
