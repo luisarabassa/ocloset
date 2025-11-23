@@ -361,93 +361,66 @@ class AvaliacaoViewSet(viewsets.ModelViewSet):
              raise ValidationError("Perfil de usuário não encontrado.")
 
 class MercadoPagoWebhookView(APIView):
-    """
-    Recebe as notificações (webhooks) do Mercado Pago sobre mudanças
-    no status de um pagamento (ex: Pix).
-    """
-    permission_classes = [AllowAny] # Deve ser acessível publicamente pelo Mercado Pago
-    
-    # @method_decorator(csrf_exempt) # Se você tiver problemas com CSRF, use isso (em APIs é menos comum)
+    permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
         data = request.data
-
         print(f"WEBHOOK MP RECEBIDO: {data}")
-        
-        # 1. Validação básica (depende do tipo de notificação configurada)
-        # O MP envia o tópico e o ID. Vamos focar no ID do pagamento.
-        
-        # Se estiver recebendo a notificação de pagamento (topic='payment')
-        if data.get('type') == 'payment': 
-            resource_id = data.get('data', {}).get('id')
-        else:
-            # Ignorar outros tipos de notificação (merchant_order, etc.)
-            return Response({"status": "ignorado", "motivo": "Tipo de notificação irrelevante."}, status=status.HTTP_200_OK)
 
+        if data.get('type') != 'payment':
+            return Response({"status": "ignorado"}, status=200)
+
+        resource_id = data.get('data', {}).get('id')
         if not resource_id:
-            return Response({"status": "erro", "motivo": "ID do recurso ausente."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"status": "erro"}, status=400)
 
-        # 2. Processar a notificação
         try:
-            # Para processar o status, precisamos chamar a API do MP para obter os detalhes
-            # do pagamento com base no resource_id.
             from .mercadopago_utils import sdk as mp_sdk
-            
             if mp_sdk is None:
-                print("ERRO: SDK do Mercado Pago não inicializado.")
-                return Response({"status": "erro", "motivo": "Serviço indisponível."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+                return Response({"status": "erro"}, status=503)
 
-            payment_info = mp_sdk.payment().get(resource_id)
-            payment_data = payment_info.get("response")
+            try:
+                payment_info = mp_sdk.payment().get(resource_id)
+                payment_data = payment_info.get("response", {})
+            except Exception:
+                return Response(
+                    {"status": "ignorado", "motivo": "ID inexistente no MP"},
+                    status=200
+                )
 
-            if not payment_data:
-                print(f"Aviso: Pagamento ID {resource_id} não encontrado no MP.")
-                return Response({"status": "erro", "motivo": "Pagamento MP não encontrado."}, status=status.HTTP_404_NOT_FOUND)
+            novo_status = payment_data.get('status')
 
-            # 3. Atualizar o sistema interno
-            novo_status_mp = payment_data.get('status')
-            
-            # Usamos a referencia_mp para encontrar o pagamento em nosso DB
             try:
                 pagamento_local = Pagamentos.objects.get(referencia_mp=resource_id)
                 reserva = pagamento_local.reserva
-                
-                # Assegura que todas as alterações aconteçam juntas ou nenhuma aconteça
+
                 with transaction.atomic():
-                    # a. Atualizar Pagamento
-                    pagamento_local.status = novo_status_mp
+                    pagamento_local.status = novo_status
                     pagamento_local.atualizado_em = timezone.now()
                     pagamento_local.save()
-                    
-                    # b. Atualizar Reserva
-                    reserva.status = novo_status_mp 
+
+                    reserva.status = novo_status
                     reserva.atualizado_em = timezone.now()
                     reserva.save()
 
-                    # c. Atualizar Aluguel (Se pago, muda de 'aguardando_pagamento' para 'ativo')
                     try:
                         aluguel = Alugueis.objects.get(reserva=reserva)
-                        
-                        if novo_status_mp == 'approved' and aluguel.status == 'aguardando_pagamento':
-                            aluguel.status = 'ativo' # Aluguel confirmado!
-                            aluguel.atualizado_em = timezone.now()
-                            aluguel.save()
-                        elif novo_status_mp == 'cancelled':
-                            aluguel.status = 'cancelado' 
-                            aluguel.atualizado_em = timezone.now()
-                            aluguel.save()
 
+                        if novo_status == 'approved' and aluguel.status == 'aguardando_pagamento':
+                            aluguel.status = 'ativo'
+                        elif novo_status == 'cancelled':
+                            aluguel.status = 'cancelado'
+
+                        aluguel.atualizado_em = timezone.now()
+                        aluguel.save()
                     except Alugueis.DoesNotExist:
-                        # Isto não deveria acontecer se o fluxo de criação do AluguelCreateSerializer funcionar
-                        print(f"ERRO: Aluguel para Reserva {reserva.id} não encontrado.")
-                        pass # Continua, pois o Pagamento e Reserva foram atualizados
+                        pass
 
-                return Response({"status": "sucesso", "mensagem": f"Pagamento atualizado para {novo_status_mp}"}, status=status.HTTP_200_OK)
+                return Response({"status": "sucesso"}, status=200)
 
             except Pagamentos.DoesNotExist:
-                print(f"Aviso: Pagamento local com referencia_mp={resource_id} não encontrado. Pode ser um pagamento de outro sistema.")
-                return Response({"status": "aviso", "motivo": "Pagamento local não encontrado."}, status=status.HTTP_200_OK)
+                return Response({"status": "ignorado"}, status=200)
 
         except Exception as e:
-            print(f"Erro ao processar webhook do MP: {e}")
-            return Response({"status": "erro", "motivo": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            print(f"ERRO WEBHOOK: {e}")
+            return Response({"status": "erro"}, status=500)
