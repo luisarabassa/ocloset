@@ -55,11 +55,12 @@ class Pagamentos(models.Model):
     valor = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     metodo = models.CharField(max_length=50, blank=True, null=True)
     status = models.CharField(max_length=50, blank=True, null=True)
-    criado_em = models.DateTimeField(blank=True, null=True)
-    atualizado_em = models.DateTimeField(blank=True, null=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
     
     # NOVO CAMPO: Para armazenar o ID da transação do Mercado Pago (ex: "123456789")
-    referencia_mp = models.CharField(max_length=100, blank=True, null=True) 
+    referencia_mp = models.CharField(max_length=100, unique=True) 
 
     class Meta:
         managed = False
