@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 from .mercadopago_utils import sdk as mp_sdk
 from datetime import timedelta, datetime, time
+import uuid
 
 from .models import (
     Avaliacoes, Usuarios, Roupas, RoupasImagens,
