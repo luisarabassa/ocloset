@@ -1,4 +1,4 @@
-import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import Calendario from "./Calendario";
 import { router } from "expo-router";
 
@@ -19,16 +19,16 @@ export default function Disponibilidade() {
 
       <Text className="pl-6 text-lg">vestido longo vermelho</Text>
 
-      <ScrollView className="flex-1">
+      <View className="flex-1">
         <View className="flex-1 pb-24">
           <View className="pt-8">
             <Calendario />
           </View>
         </View>
-      </ScrollView>
+      </View>
 
       <View className="absolute bottom-0 w-full p-4 items-center bg-white">
-        <TouchableOpacity className="bg-magenta rounded-full py-3 w-1/2">
+        <TouchableOpacity className="bg-magenta rounded-full py-3 w-1/2 mb-16">
           <Text className="text-white font-heading text-lg text-center ">
             prosseguir
           </Text>
