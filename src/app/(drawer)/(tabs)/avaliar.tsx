@@ -1,9 +1,9 @@
-import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, ScrollView, Modal } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
-import { useState } from "react";
-import { colors } from "@/src/styles/colors";
-import { AntDesign, MaterialIcons } from "@expo/vector-icons";
 import { AvaliacaoService } from "@/src/services/api";
+import { colors } from "@/src/styles/colors";
+import { AntDesign } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { ActivityIndicator, Image, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 
 export default function Avaliar() {
@@ -61,7 +61,7 @@ export default function Avaliar() {
     }
 
     return (
-        <ScrollView className="flex-1 bg-pink-50">
+        <ScrollView className="flex-1 bg-white">
              
             <Modal transparent visible={alertVisible} animationType="fade" onRequestClose={handleFecharAlerta}>
                 <View className="flex-1 justify-center items-center bg-black/50 px-6">

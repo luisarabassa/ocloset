@@ -62,7 +62,7 @@ export default function Login() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="bg-pink-50">
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="bg-white">
       
       <Modal transparent visible={alertVisible} animationType="fade" onRequestClose={handleFecharAlerta}>
         <View className="flex-1 justify-center items-center bg-black/50 px-6">

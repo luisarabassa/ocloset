@@ -1,10 +1,10 @@
-import { View, Text, ScrollView, ActivityIndicator, Image, TouchableOpacity, Modal } from "react-native";
-import { useEffect, useState, useCallback } from "react";
-import { ReservaService, AluguelService } from "@/src/services/api";
+import { AluguelService, ReservaService } from "@/src/services/api";
 import { colors } from "@/src/styles/colors";
-import { MaterialIcons, AntDesign } from "@expo/vector-icons";
-import { useFocusEffect, router } from "expo-router";
+import { AntDesign } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 export default function MinhasReservas() {
     const [reservas, setReservas] = useState<any[]>([]);
@@ -127,7 +127,7 @@ export default function MinhasReservas() {
     ];
 
     return (
-        <ScrollView className="flex-1 bg-pink-50/30">
+        <ScrollView className="flex-1 bg-white/30">
             
             <Modal transparent visible={alertVisible} animationType="fade" onRequestClose={() => setAlertVisible(false)}>
                 <View className="flex-1 justify-center items-center bg-black/50 px-6">
@@ -149,10 +149,10 @@ export default function MinhasReservas() {
                         {alertConfig.type === 'confirm' ? (
                             <View className="flex-row gap-4 w-full">
                                 <TouchableOpacity onPress={alertConfig.secondaryAction} className="flex-1 py-3 rounded-full items-center border border-gray-300">
-                                    <Text className="text-gray-500 font-bold">Não</Text>
+                                    <Text className="text-gray-500 font-bold">não</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity onPress={alertConfig.action} className="flex-1 bg-magenta py-3 rounded-full items-center">
-                                    <Text className="text-white font-bold">Sim</Text>
+                                    <Text className="text-white font-bold">sim</Text>
                                 </TouchableOpacity>
                             </View>
                         ) : (
@@ -173,11 +173,11 @@ export default function MinhasReservas() {
             <Modal transparent visible={modalVisible} onRequestClose={() => setModalVisible(false)}>
                  <View className="flex-1 justify-center items-center bg-black/60 px-4">
                     <View className="bg-white w-full rounded-3xl p-6 items-center">
-                        <Text className="text-magenta font-heading text-2xl mb-6">Pagamento</Text>
-                        <TouchableOpacity onPress={() => confirmarPagamento('pix')} className="bg-magenta px-6 py-3 rounded-full mb-2 w-full items-center"><Text className="text-white font-bold">Pagar com Pix</Text></TouchableOpacity>
-                        <TouchableOpacity onPress={() => confirmarPagamento('cartao')} className="bg-magenta px-6 py-3 rounded-full mb-2 w-full items-center"><Text className="text-white font-bold">Cartão de Crédito</Text></TouchableOpacity>
-                        <TouchableOpacity onPress={() => confirmarPagamento('boleto')} className="bg-magenta px-6 py-3 rounded-full mb-2 w-full items-center"><Text className="text-white font-bold">Boleto</Text></TouchableOpacity>
-                        <TouchableOpacity onPress={() => setModalVisible(false)} className="mt-4"><Text className="text-gray-400">Cancelar</Text></TouchableOpacity>
+                        <Text className="text-magenta font-heading text-2xl mb-6">pagamento</Text>
+                        <TouchableOpacity onPress={() => confirmarPagamento('pix')} className="bg-magenta px-6 py-3 rounded-full mb-2 w-full items-center"><Text className="text-white font-bold">pagar com PIX</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => confirmarPagamento('cartao')} className="bg-magenta px-6 py-3 rounded-full mb-2 w-full items-center"><Text className="text-white font-bold">cartão de Crédito</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => confirmarPagamento('boleto')} className="bg-magenta px-6 py-3 rounded-full mb-2 w-full items-center"><Text className="text-white font-bold">boleto</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => setModalVisible(false)} className="mt-4"><Text className="text-gray-400">cancelar</Text></TouchableOpacity>
                     </View>
                 </View>
             </Modal>
@@ -188,7 +188,7 @@ export default function MinhasReservas() {
 
             <View className="px-6 pb-10 pt-2">
                 {loading ? <ActivityIndicator size="large" color={colors.magenta} className="mt-10" /> : listaMista.length === 0 ? (
-                    <Text className="text-center text-gray-400 mt-10">Você não tem reservas ativas.</Text>
+                    <Text className="text-center text-gray-400 mt-10">você não tem reservas ativas.</Text>
                 ) : listaMista.map((item) => (
                     <View key={`${item.tipo}-${item.id}`} className="mb-6">
                         <View className="flex-row justify-between">
@@ -196,8 +196,8 @@ export default function MinhasReservas() {
                                 <Text className="text-black text-lg font-body mb-1">{item.roupa.marca}</Text>
                                 <View className="mb-2"><Text className="text-xs font-bold text-magenta uppercase">{item.status}</Text></View>
                                 <View className="mb-3">
-                                    <Text className="text-xs mb-1">Check-in: {formatDate(item.data_inicio)}</Text>
-                                    <Text className="text-xs">Check-out: {formatDate(item.data_fim)}</Text>
+                                    <Text className="text-xs mb-1">check-in: {formatDate(item.data_inicio)}</Text>
+                                    <Text className="text-xs">check-out: {formatDate(item.data_fim)}</Text>
                                 </View>
 
                                 {item.status === 'pendente' && (
@@ -210,7 +210,7 @@ export default function MinhasReservas() {
                                         </TouchableOpacity>
                                     </View>
                                 )}
-                                {item.status === 'ativo' && <Text className="text-gray-400 text-xs italic">Aguardando envio...</Text>}
+                                {item.status === 'ativo' && <Text className="text-gray-400 text-xs italic">aguardando envio...</Text>}
                                 {item.status === 'enviado' && (
                                     <TouchableOpacity onPress={() => handleAluguelAction(item.id, 'receber')} className="bg-green-500 rounded-full py-2 px-4 items-center shadow-sm">
                                         <Text className="text-white font-bold text-sm">confirmar recebimento</Text>
@@ -221,7 +221,7 @@ export default function MinhasReservas() {
                                         <Text className="text-white font-bold text-sm">devolver produto</Text>
                                     </TouchableOpacity>
                                 )}
-                                {item.status === 'devolvido' && <Text className="text-gray-400 text-xs italic">Aguardando confirmação do dono...</Text>}
+                                {item.status === 'devolvido' && <Text className="text-gray-400 text-xs italic">aguardando confirmação do dono...</Text>}
                                 {item.status === 'finalizado' && (
                                     avaliados.includes(item.roupa.id) ? (
                                         <TouchableOpacity disabled className="bg-gray-300 rounded-full py-2 px-4 items-center">

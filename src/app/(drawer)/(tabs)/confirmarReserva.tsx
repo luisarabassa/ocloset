@@ -1,9 +1,9 @@
-import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
-import { MaterialIcons } from "@expo/vector-icons";
-import { colors } from "@/src/styles/colors";
 import { ReservaService } from "@/src/services/api";
+import { colors } from "@/src/styles/colors";
+import { MaterialIcons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 export default function ConfirmarReserva() {
     const params = useLocalSearchParams();
@@ -61,7 +61,7 @@ export default function ConfirmarReserva() {
     }
 
     return (
-        <ScrollView className="flex-1 bg-pink-50">
+        <ScrollView className="flex-1 bg-white">
             <View className="p-6">
                 <View className="flex-row justify-between items-center mb-2">
                     <Text className="text-magenta font-heading text-3xl">confirmar reserva</Text>

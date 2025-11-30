@@ -1,12 +1,12 @@
-import { Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { Input } from '@/src/components/input';
-import { ScrollView } from 'react-native-gesture-handler';
 import Card from '@/src/components/card';
-import { useState, useCallback } from 'react';
+import { Input } from '@/src/components/input';
 import { RoupaService } from '@/src/services/api';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { colors } from '@/src/styles/colors';
 import { AntDesign } from '@expo/vector-icons';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 
 export default function Explorar() {
   const [roupas, setRoupas] = useState([]);
@@ -57,7 +57,7 @@ export default function Explorar() {
 
   return (
     <ScrollView className='flex-1 bg-white'>
-      <View className="px-7 py-5">
+      <View className="px-8 py-6">
         <Text className='text-magenta font-heading text-3xl'>
           explore
         </Text>
@@ -74,9 +74,9 @@ export default function Explorar() {
         </View >
 
         {temFiltroAtivo && (
-          <View className="flex-row items-center mb-6 bg-pink-50 self-start px-4 py-2 rounded-full border border-pink-100">
+          <View className="flex-row items-center mb-6 bg-white self-start px-4 py-2 rounded-full border border-pink-100">
             <Text className="text-magenta text-sm mr-2 font-body">
-              Filtrando por: <Text className="font-bold capitalize">{filtroTipo || filtroCategoria}</Text>
+              filtrando por: <Text className="font-bold capitalize">{filtroTipo || filtroCategoria}</Text>
             </Text>
             <TouchableOpacity onPress={limparFiltros}>
               <AntDesign name="close-circle" size={18} color={colors.magenta} />

@@ -1,9 +1,10 @@
-import { View, Text, TextInput, TouchableOpacity, FlatList, KeyboardAvoidingView, Platform, Image } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, FlatList, KeyboardAvoidingView, Platform, Image, SafeAreaViewBase } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { ChatService, UsuarioService } from "@/src/services/api";
 import { colors } from "@/src/styles/colors";
 import { Ionicons, AntDesign } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ChatIndividual() {
     const params = useLocalSearchParams(); 
@@ -57,17 +58,17 @@ export default function ChatIndividual() {
             behavior={Platform.OS === "ios" ? "padding" : undefined} 
             keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
         >
-            <View className="bg-magenta pt-12 pb-4 px-6 flex-row items-center shadow-sm">
+            <View className="bg-magenta pt-2 pb-4 px-6 flex-row items-center shadow-sm">
                 <TouchableOpacity onPress={() => router.back()} className="mr-4">
-                    <AntDesign name="arrow-left" size={24} color="white" />
+                    <AntDesign name="left" size={20} color="white" />
                 </TouchableOpacity>
                 
                 <Image 
                     source={fotoUri} 
-                    className="w-10 h-10 rounded-full mr-3 border-2 border-white"
+                    className="w-10 h-10 rounded-full mr-3"
                 />
                 
-                <Text className="text-white font-heading text-xl flex-1" numberOfLines={1}>
+                <Text className="text-white font-subtitle text-xl flex-1" numberOfLines={1}>
                     {params.nome || 'Usuário'}
                 </Text>
             </View>
@@ -96,10 +97,10 @@ export default function ChatIndividual() {
                 }}
             />
 
-            <View className="p-4 bg-white flex-row items-center gap-3 border-t border-gray-100">
+            <View className="p-4 mb-4 flex-row items-center gap-3">
                 <TextInput
-                    className="flex-1 bg-gray-100 rounded-full px-5 py-3 text-black text-base"
-                    placeholder="Digite uma mensagem..."
+                    className="flex-1 bg-gray-100 rounded-full px-8 py-4 text-black text-base"
+                    placeholder="digite uma mensagem..."
                     placeholderTextColor="#999"
                     value={texto}
                     onChangeText={setTexto}

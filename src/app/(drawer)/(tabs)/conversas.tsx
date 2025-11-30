@@ -1,8 +1,8 @@
-import { View, Text, ScrollView, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
-import { useEffect, useState, useCallback } from 'react';
 import { ChatService } from '@/src/services/api';
-import { router, useFocusEffect } from 'expo-router';
 import { colors } from '@/src/styles/colors';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 export default function Conversas() {
   const [contatos, setContatos] = useState<any[]>([]);
@@ -31,7 +31,7 @@ export default function Conversas() {
 
   return (
     <ScrollView className='flex-1 bg-white'>
-      <View className="px-7 py-5">
+      <View className="px-8 py-6">
         <Text className='text-magenta font-heading text-3xl mb-6'>conversas</Text>
         
         {loading ? (

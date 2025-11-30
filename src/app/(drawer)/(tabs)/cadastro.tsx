@@ -1,9 +1,9 @@
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Modal, Keyboard } from "react-native";
+import { UsuarioService } from "@/src/services/api";
+import { colors } from "@/src/styles/colors";
+import { AntDesign } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { UsuarioService } from "@/src/services/api";
-import { AntDesign, MaterialIcons } from "@expo/vector-icons";
-import { colors } from "@/src/styles/colors";
+import { ActivityIndicator, Keyboard, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function Cadastro() {
   const router = useRouter();
@@ -127,11 +127,11 @@ export default function Cadastro() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-pink-50">
+    <ScrollView className="flex-1 bg-white">
       
       <Modal transparent visible={alertVisible} animationType="fade" onRequestClose={() => setAlertVisible(false)}>
         <View className="flex-1 justify-center items-center bg-black/50 px-6">
-            <View className="bg-white w-full rounded-3xl p-6 items-center shadow-lg border-2 border-pink-100">
+            <View className="bg-white w-full rounded-3xl p-6 items-center shadow-lg border-1 border-magenta">
                 <View className={`w-16 h-16 rounded-full items-center justify-center mb-4 ${alertConfig.type === 'success' ? 'bg-green-100' : 'bg-red-100'}`}>
                     <AntDesign 
                         name={alertConfig.type === 'success' ? "check" : "close"} 
@@ -169,21 +169,21 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">nome + sobrenome *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={nome}
           onChangeText={setNome}
         />
 
         <Text className="text-magenta ml-2 mb-1 text-sm">usuário *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={usuario}
           onChangeText={setUsuario}
         />
 
         <Text className="text-magenta ml-2 mb-1 text-sm">CPF *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={cpf}
           onChangeText={setCpf}
           keyboardType="numeric"
@@ -194,7 +194,7 @@ export default function Cadastro() {
             <View className="flex-1">
                 <Text className="text-magenta ml-2 mb-1 text-sm">celular *</Text>
                 <TextInput 
-                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
                   value={celular}
                   onChangeText={setCelular}
                   keyboardType="phone-pad"
@@ -203,7 +203,7 @@ export default function Cadastro() {
             <View className="flex-1">
                 <Text className="text-magenta ml-2 mb-1 text-sm">data de nasc. *</Text>
                 <TextInput 
-                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
                   value={dataNasc}
                   onChangeText={setDataNasc}
                   placeholder="DD/MM/AAAA"
@@ -213,7 +213,7 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">e-mail *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -222,7 +222,7 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">confirme seu e-mail *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={confirmaEmail}
           onChangeText={setConfirmaEmail}
           keyboardType="email-address"
@@ -231,7 +231,7 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">senha *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={senha}
           onChangeText={setSenha}
           secureTextEntry
@@ -239,7 +239,7 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">confirme sua senha *</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-2 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-2 bg-white"
           value={confirmaSenha}
           onChangeText={setConfirmaSenha}
           secureTextEntry
@@ -254,7 +254,7 @@ export default function Cadastro() {
         <Text className="text-magenta ml-2 mb-1 text-sm">CEP</Text>
         <View className="relative justify-center">
             <TextInput 
-              className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+              className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
               value={cep}
               onChangeText={buscarCep} 
               keyboardType="numeric"
@@ -269,7 +269,7 @@ export default function Cadastro() {
             <View className="flex-[0.7]">
                 <Text className="text-magenta ml-2 mb-1 text-sm">cidade</Text>
                 <TextInput 
-                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
                   value={cidade}
                   onChangeText={setCidade}
                 />
@@ -277,7 +277,7 @@ export default function Cadastro() {
             <View className="flex-[0.3]">
                 <Text className="text-magenta ml-2 mb-1 text-sm">UF</Text>
                 <TextInput 
-                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
                   value={uf}
                   onChangeText={setUf}
                 />
@@ -286,7 +286,7 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">logradouro</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
           value={logradouro}
           onChangeText={setLogradouro}
         />
@@ -295,7 +295,7 @@ export default function Cadastro() {
             <View className="flex-[0.7]">
                 <Text className="text-magenta ml-2 mb-1 text-sm">bairro</Text>
                 <TextInput 
-                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
                   value={bairro}
                   onChangeText={setBairro}
                 />
@@ -303,7 +303,7 @@ export default function Cadastro() {
             <View className="flex-[0.3]">
                 <Text className="text-magenta ml-2 mb-1 text-sm">nº</Text>
                 <TextInput 
-                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-pink-50"
+                  className="border border-magenta rounded-full px-4 py-2 mb-4 bg-white"
                   value={numero}
                   onChangeText={setNumero}
                 />
@@ -312,7 +312,7 @@ export default function Cadastro() {
 
         <Text className="text-magenta ml-2 mb-1 text-sm">complemento</Text>
         <TextInput 
-          className="border border-magenta rounded-full px-4 py-2 mb-6 bg-pink-50"
+          className="border border-magenta rounded-full px-4 py-2 mb-6 bg-white"
           value={complemento}
           onChangeText={setComplemento}
         />

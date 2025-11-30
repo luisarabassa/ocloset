@@ -105,10 +105,10 @@ export default function Perfil() {
       <View className="flex-1 bg-white justify-center items-center px-6">
         <MaterialIcons name="account-circle" size={100} color={colors.magenta} />
         <Text className="text-2xl font-heading text-magenta mt-6 text-center">olá, visitante!</Text>
-        <Text className="text-black font-body text-lg text-center mt-2 mb-10">
+        <Text className="text-black font-body text-lg text-center mt-2 mb-6">
           faça login para ver seus dados.
         </Text>
-        <TouchableOpacity onPress={() => router.push("/(drawer)/(tabs)/login")} className="bg-magenta w-full py-4 rounded-full items-center mb-4">
+        <TouchableOpacity onPress={() => router.push("/(drawer)/(tabs)/login")} className="bg-magenta rounded-full py-4 items-center px-20">
           <Text className="text-white font-bold text-lg">fazer login</Text>
         </TouchableOpacity>
       </View>

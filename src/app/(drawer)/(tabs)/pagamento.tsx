@@ -1,9 +1,9 @@
-import { View, Text, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Modal } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
-import { AntDesign, MaterialIcons, FontAwesome5 } from "@expo/vector-icons";
-import { colors } from "@/src/styles/colors";
 import { AluguelService } from "@/src/services/api";
+import { colors } from "@/src/styles/colors";
+import { AntDesign, FontAwesome5, MaterialIcons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 export default function Pagamento() {
     const params = useLocalSearchParams();
@@ -58,7 +58,7 @@ export default function Pagamento() {
     }
 
     return (
-        <ScrollView className="flex-1 bg-[#FFF8F6]">
+        <ScrollView className="flex-1 bg-white">
             
             <Modal transparent visible={alertVisible} animationType="fade" onRequestClose={handleFecharAlerta}>
                 <View className="flex-1 justify-center items-center bg-black/50 px-6">

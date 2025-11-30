@@ -34,7 +34,7 @@ export default function Home() {
 
   return (
     <ScrollView className='flex-1 bg-white'>
-      <View className="px-7 py-5">
+      <View className="px-8 py-6">
         <View className='flex-row items-center justify-between mb-4'>
           <Text className='text-magenta font-heading text-3xl'>
             new in
@@ -60,7 +60,7 @@ export default function Home() {
         <View className="h-px w-80 bg-magenta my-2" />
       </View>
       
-      <View className="px-7 py-5">
+      <View className="px-8 py-6">
         <View className='flex-row items-center justify-between mb-4'>
           <Text className='text-magenta font-heading text-3xl'>
             vc vai gostar
@@ -86,7 +86,7 @@ export default function Home() {
         <View className="h-px w-80 bg-magenta my-2" />
       </View>
 
-      <View className="px-7 py-5">
+      <View className="px-8 py-6">
         <View className='flex-row items-center justify-between mb-4'>
           <Text className='text-magenta font-heading text-3xl'>
             tudo que vc quer saber

@@ -1,12 +1,12 @@
 import { DrawerButton } from "@/src/components/drawer-button"
 import { AntDesign } from "@expo/vector-icons"
 import { DrawerContentComponentProps } from "@react-navigation/drawer"
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native"
-import { colors } from "../styles/colors"
 import { useNavigationState } from "@react-navigation/native"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { useState } from 'react';
 import { router } from "expo-router"; // Importante
+import { useState } from 'react'
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { colors } from "../styles/colors"
 
 export function DrawerContent(drawerProps: DrawerContentComponentProps) {
     const [roupasVisible, setRoupasVisible] = useState(false);
@@ -40,7 +40,7 @@ export function DrawerContent(drawerProps: DrawerContentComponentProps) {
 
     return (
         <SafeAreaView className="flex-1 bg-magenta">
-            <View className="px-7 py-5">
+            <View className="px-8 py-6">
                 <TouchableOpacity onPress={() => navigate("explorar")}>
                     <Text className="text-white font-medium text-xl pb-4 mt-10">
                         ver todos os produtos

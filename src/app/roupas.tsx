@@ -5,7 +5,7 @@ export default function Roupas() {
   return (
       <SafeAreaView className=" bg-white">
       <Text className="text-xl font-bold text-magenta">
-        Roupas
+        roupas
       </Text>
       </SafeAreaView>
   );

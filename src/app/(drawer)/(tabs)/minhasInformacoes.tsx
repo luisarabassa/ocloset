@@ -1,10 +1,10 @@
-import { View, Text, ScrollView, ActivityIndicator, Image, TouchableOpacity, Modal } from "react-native";
-import { useEffect, useState } from "react";
 import { UsuarioService, api } from "@/src/services/api";
 import { colors } from "@/src/styles/colors";
-import { MaterialIcons, FontAwesome, Entypo, AntDesign } from "@expo/vector-icons";
-import * as ImagePicker from 'expo-image-picker';
+import { AntDesign, Entypo, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import * as FileSystem from 'expo-file-system/legacy';
+import * as ImagePicker from 'expo-image-picker';
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 export default function MinhasInformacoes() {
     const [perfil, setPerfil] = useState<any>(null);
@@ -127,7 +127,7 @@ export default function MinhasInformacoes() {
                 </View>
 
                 <View className="gap-4">
-                    <View className="flex-row items-center bg-pink-50 p-4 rounded-xl">
+                    <View className="flex-row items-center bg-white p-4 rounded-xl">
                         <MaterialIcons name="email" size={24} color={colors.magenta} />
                         <View className="ml-4">
                             <Text className="text-xs text-gray-500 uppercase font-bold">E-mail</Text>
@@ -135,7 +135,7 @@ export default function MinhasInformacoes() {
                         </View>
                     </View>
 
-                    <View className="flex-row items-center bg-pink-50 p-4 rounded-xl">
+                    <View className="flex-row items-center bg-white p-4 rounded-xl">
                         <FontAwesome name="phone" size={24} color={colors.magenta} />
                         <View className="ml-4">
                             <Text className="text-xs text-gray-500 uppercase font-bold">Celular</Text>
@@ -143,7 +143,7 @@ export default function MinhasInformacoes() {
                         </View>
                     </View>
 
-                    <View className="flex-row items-center bg-pink-50 p-4 rounded-xl">
+                    <View className="flex-row items-center bg-white p-4 rounded-xl">
                         <FontAwesome name="id-card-o" size={20} color={colors.magenta} />
                         <View className="ml-4">
                             <Text className="text-xs text-gray-500 uppercase font-bold">CPF</Text>
@@ -151,7 +151,7 @@ export default function MinhasInformacoes() {
                         </View>
                     </View>
 
-                    <View className="flex-row items-start bg-pink-50 p-4 rounded-xl">
+                    <View className="flex-row items-start bg-white p-4 rounded-xl">
                         <Entypo name="location-pin" size={24} color={colors.magenta} />
                         <View className="ml-4 flex-1">
                             <Text className="text-xs text-gray-500 uppercase font-bold mb-1">Endereço</Text>

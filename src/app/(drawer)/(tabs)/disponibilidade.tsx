@@ -1,8 +1,8 @@
-import { View, Text, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
-import { colors } from "@/src/styles/colors";
 import { RoupaService } from "@/src/services/api";
-import { useState, useEffect } from "react";
+import { colors } from "@/src/styles/colors";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 
 LocaleConfig.locales['br'] = {
@@ -184,7 +184,7 @@ export default function Disponibilidade() {
     }
 
     return (
-        <ScrollView className="flex-1 bg-pink-50">
+        <ScrollView className="flex-1 bg-white">
             <View className="p-6 flex-1">
                 <View className="flex-row justify-between items-start mb-8">
                     <View>
@@ -223,11 +223,11 @@ export default function Disponibilidade() {
                 <View className="flex-row justify-center gap-4 mb-6">
                     <View className="flex-row items-center gap-1">
                         <View className="w-3 h-3 bg-gray-200 border border-gray-300 rounded-sm"/>
-                        <Text className="text-xs text-gray-500">Ocupado</Text>
+                        <Text className="text-xs text-gray-500">ocupado</Text>
                     </View>
                     <View className="flex-row items-center gap-1">
                         <View className="w-3 h-3 bg-magenta rounded-full"/>
-                        <Text className="text-xs text-gray-500">Início/Fim</Text>
+                        <Text className="text-xs text-gray-500">início/fim</Text>
                     </View>
                 </View>
 

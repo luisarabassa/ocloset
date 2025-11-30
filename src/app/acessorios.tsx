@@ -5,7 +5,7 @@ export default function Acessorios() {
   return (
       <SafeAreaView className=" bg-white">
       <Text className="text-xl font-bold text-magenta">
-        Acessórios
+        acessórios
       </Text>
       </SafeAreaView>
   );

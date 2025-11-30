@@ -1,9 +1,9 @@
-import { Text, View, ScrollView, ActivityIndicator } from "react-native";
+import Card from "@/src/components/card";
+import { RoupaService } from "@/src/services/api";
+import { colors } from "@/src/styles/colors";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { RoupaService } from "@/src/services/api";
-import Card from "@/src/components/card";
-import { colors } from "@/src/styles/colors";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
 export default function Favoritos() {
     const [favoritos, setFavoritos] = useState<any[]>([]);
@@ -31,7 +31,7 @@ export default function Favoritos() {
 
     return (
         <ScrollView className="flex-1 bg-white">
-            <View className="px-7 py-5">
+            <View className="px-8 py-6">
                 <Text className='text-magenta font-heading text-3xl mb-4'>
                     meus favoritos
                 </Text>
